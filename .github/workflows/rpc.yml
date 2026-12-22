@@ -1,0 +1,24 @@
+name: rpc
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: run probe
+        run: bash probe.sh
+      - name: push data branch
+        run: |
+          git config user.email probe@users.noreply.github.com
+          git config user.name probe
+          git checkout -B probe-data
+          rm -rf probe_out && mkdir -p probe_out && cp -r /tmp/out/. probe_out/ || true
+          git add -A probe_out
+          git commit -m "rpc data $(date -u +%FT%TZ)" || true
+          git push -f origin probe-data
